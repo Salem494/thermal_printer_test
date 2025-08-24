@@ -5,7 +5,6 @@ import 'package:pdf/widgets.dart' as pw;
 import 'package:pdf/pdf.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:blue_thermal_printer/blue_thermal_printer.dart';
-import 'package:pdf_image_renderer/pdf_image_renderer.dart';
 import 'package:printing/printing.dart';
 
 
@@ -84,22 +83,18 @@ class _PdfPrinterPageState extends State<PdfPrinterPage> {
 
     final dir = await getTemporaryDirectory();
     final file = File("${dir.path}/invoice.pdf");
-
     await file.writeAsBytes(await pdf.save());
     final byte = await pdf.save();
-
     print(" [path] ------------- $byte");
     return byte;
   }
 
   Future<List<Uint8List>> convertPdfToImages(Uint8List pdfBytes) async {
     final images = <Uint8List>[];
-
-    final pages = await Printing.raster(
+    final pages =  Printing.raster(
       pdfBytes,
       dpi: 50,
     );
-
     await for (final page in pages) {
       final img = await page.toPng();
       images.add(img);
@@ -116,8 +111,6 @@ class _PdfPrinterPageState extends State<PdfPrinterPage> {
         final imageToPrint = imageBytes.first;
         await Future.delayed(Duration(milliseconds: 100));
         bluetooth.printImageBytes(imageToPrint);
-        // await bluetooth.printNewLine();
-        // await bluetooth.printCustom("اختبار الطابعة", 2, 1);
         await bluetooth.printNewLine();
         await bluetooth.paperCut();
       } else {
